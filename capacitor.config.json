@@ -1,0 +1,12 @@
+{
+  "appId": "br.com.reisconnect.nexotecnico",
+  "appName": "Nexo Técnico",
+  "webDir": "www",
+  "server": {
+    "url": "https://nexo.reisconnect.com.br/",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
