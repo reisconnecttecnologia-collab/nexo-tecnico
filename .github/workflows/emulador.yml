@@ -31,4 +31,4 @@ jobs:
       - name: Publicar resultado
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "teste-${{ github.run_number }}" tela1.png log.txt pacote.txt --title "Teste no emulador ${{ github.run_number }}" --notes "Resultado do teste"
+        run: gh release create "teste-${{ github.run_number }}" tela1.png log.txt pacote.txt --repo ${{ github.repository }} --title "Teste no emulador ${{ github.run_number }}" --notes "Resultado do teste"
