@@ -1,0 +1,34 @@
+name: Testar no emulador
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o APK
+        run: curl -sL -o app.apk https://github.com/reisconnecttecnologia-collab/nexo-tecnico/releases/download/v1/nexo-tecnico.apk
+      - name: Ativar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install app.apk
+            adb shell pm grant br.com.reisconnect.nexotecnico android.permission.CAMERA
+            adb shell monkey -p br.com.reisconnect.nexotecnico -c android.intent.category.LAUNCHER 1
+            sleep 40
+            adb exec-out screencap -p > tela1.png
+            adb shell dumpsys package br.com.reisconnect.nexotecnico > pacote.txt
+            adb logcat -d > log.txt
+      - name: Publicar resultado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "teste-${{ github.run_number }}" tela1.png log.txt pacote.txt --title "Teste no emulador ${{ github.run_number }}" --notes "Resultado do teste"
